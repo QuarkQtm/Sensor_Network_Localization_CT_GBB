@@ -13,14 +13,14 @@ def get_anchor_psi_time_derivative(anchor_polar_pt_ls, d_mat_function, w_mat, an
         non_anchor_psi_len = len(psi)
         psi = np.concatenate((psi, anchor_polar_pt_ls))
         factor_mat = (np.square(d_mat_function(t, psi)) - np.square(get_psi_distance(psi))) * w_mat
-        return (np.sum(factor_mat, axis=-1) * psi - np.matmul(factor_mat, psi))[:non_anchor_psi_len]
+        return 2 * (np.sum(factor_mat, axis=-1) * psi - np.matmul(factor_mat, psi))[:non_anchor_psi_len]
 
     def annealed_anchor_psi_time_derivative(t, psi):
         non_anchor_psi_len = len(psi)
         psi = np.concatenate((psi, anchor_polar_pt_ls))
         factor_mat = (np.square(d_mat_function(t, psi)) - np.square(get_psi_distance(psi))) * w_mat
         annealed_factor_mat = (np.square(annealed_d_mat_function(t, psi)) - np.square(get_psi_distance(psi))) * w_mat
-        return (np.sum(annealed_factor_mat, axis=-1) * psi - np.matmul(factor_mat, psi))[:non_anchor_psi_len]
+        return 2 * (np.sum(annealed_factor_mat, axis=-1) * psi - np.matmul(factor_mat, psi))[:non_anchor_psi_len]
 
     if annealed_d_mat_function is not None:
         return annealed_anchor_psi_time_derivative
@@ -103,7 +103,7 @@ def get_energy_function(d_mat, w_mat):
 def get_psi_time_derivative(d_mat_function, w_mat):
     def psi_time_derivative(t, psi):
         factor_mat = (np.square(d_mat_function(t, psi)) - np.square(get_psi_distance(psi))) * w_mat
-        return np.sum(factor_mat, axis=-1) * psi - np.matmul(factor_mat, psi)
+        return 2 * (np.sum(factor_mat, axis=-1) * psi - np.matmul(factor_mat, psi))
     return psi_time_derivative
 
 def get_linear_d_mat_function(d_mat, end_time):

@@ -13,7 +13,7 @@ where `psi_i` are complex-valued node coordinates, `d_ij` is the prescribed dist
 ## Files
 
 - `Sensor_network_minimization_RK45_single.py`: single-instance continuous-dynamics simulation using `fun_Compare.fun_ct`, with a multi-start local-search baseline.
-- `Sensor_network_minimization_single_Delayed.py`: single-instance delayed-dynamics simulation using the fix-step RK4 solver.
+- `Sensor_network_minimization_single_Delayed.py`: single-instance delayed-dynamics simulation using the fixed-step RK4 solver.
 - `Compare_Control_program_HPC_Pal_suc_rate_RK4.py`: parallel success-rate comparison using `joblib`, including the proposed dynamics, gradient descent, local search, and GBB-method variants.
 - `fun_common.py`: matrix generation, energy evaluation, anchor-aware instance generation, and plotting helpers.
 - `fun_Compare.py`: main solvers, comparison methods, optimization baselines, and Numba-accelerated energy functions.
@@ -50,7 +50,7 @@ The comparison script can also be run directly:
 python Compare_Control_program_HPC_Pal_suc_rate_RK4.py
 ```
 
-Before running large parallel jobs, edit the script parameters near the top of the file. In particular, reduce `Nloop`, `Nloopdij`, or set `kernal_umber` to match the available CPU allocation.
+Before running large parallel jobs, edit the script parameters near the top of the file. In particular, increase `Nloop`, `Nloopdij`, `brute_force_n`, or set `kernal_umber` to match the available CPU allocation.
 
 ## Main Parameters
 

@@ -377,7 +377,8 @@ def decaying_steps(T, N):
     return result
 
 #%%
-# generate energy from the input psi
+# generate energy from the input psi using the ordered-pair convention:
+# 0.5 * full matrix sum, equivalent to an i < j sum for symmetric inputs.
 def gen_eng(psi_input,dij_input, wij_input):
     difference_matrix_tt = psi_input[:, np.newaxis] - psi_input[np.newaxis, :]
     difference_modulus_square_tt=np.abs(difference_matrix_tt)**2
@@ -388,7 +389,7 @@ def gen_dij_from_points(psi_input):
     difference_matrix_tt = np.abs(psi_input[:, np.newaxis] - psi_input[np.newaxis, :])
     return difference_matrix_tt.copy()
 
-# generate the correct tau_ij from input psi
+# generate tau_ij at the CT fixed point under the ordered-pair convention
 def gen_tauij(psi_input,dij_input,wij_input):
     difference_matrix_tt = psi_input[:, np.newaxis] - psi_input[np.newaxis, :]
     difference_modulus_square_tt=np.abs(difference_matrix_tt)**2
