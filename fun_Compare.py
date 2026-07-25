@@ -19,8 +19,9 @@ import os
 
 from functools import partial
 
-from fun_common import gen_symme_matrix_with_anchor, gen_eng, generate_symmetric_binary_matrix, gen_dij_with_anchor_ram, gen_random_real_symmetric_matrix
+from fun_common import gen_symme_matrix_with_anchor, gen_eng, generate_symmetric_binary_matrix, gen_dij_with_anchor_ram, gen_random_real_symmetric_matrix, RICHARD_DEFAULT_ANNEAL_TIME, RICHARD_DEFAULT_ANGULAR_FREQ
 
+# Richard defaults are defined in fun_common.py: t_anneal=15.0 and omega=pi/9.
 
 def fun_dy(psi_ancho,dij,wij, Par, rng=None):
 

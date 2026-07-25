@@ -11,6 +11,10 @@ import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 
 
+RICHARD_DEFAULT_ANNEAL_TIME = 15.0  # old: 10.0
+RICHARD_DEFAULT_ANGULAR_FREQ = np.pi / 9  # cycle_factor=5/6; old: 0.875 * 2 * np.pi / 10.0
+
+
 def create_inconsistent_dij(N):
     # Initialize a zero distance matrix of size NxN
     distance_matrix = np.zeros((N, N))

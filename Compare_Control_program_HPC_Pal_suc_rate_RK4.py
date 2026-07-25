@@ -4,8 +4,7 @@ start_time = time.time()
 import numpy as np
 import os
 import sys
-from dataclasses import dataclass
-from typing import Optional
+import secrets
 
 # Add the parent directory to the system path
 parent_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -28,21 +27,22 @@ from fun_GBB import fun_Rd_const_d_mat, fun_Rd_anneal_d_mat, fun_Rd_anneal_chaos
 
 
 #define parameter class to pass onto the funtion
-@dataclass(frozen=True)
 class Parameters:
-    annealing_flag: int
-    eta_tau: float
-    eta_psi: float
-    T: float
-    rtol: float
-    atol: float
-    annel_sin_amp: float
-    annel_sin_ct: float
-    annel_sin_decay: float
-    repeat_flag: int = 0
-    psi_ancho0: Optional[np.ndarray] = None
-    psiv0: Optional[np.ndarray] = None
-    tauij0: Optional[np.ndarray] = None
+    def __init__(self, annealing_flag, eta_tau, eta_psi, T, rtol, atol, annel_sin_amp, annel_sin_ct, annel_sin_decay, repeat_flag=0, psi_ancho0=None, psiv0=None, tauij0=None):
+        self.annealing_flag = annealing_flag
+        self.eta_tau = eta_tau
+        self.eta_psi = eta_psi
+        self.T = T
+        self.annel_sin_amp = annel_sin_amp
+        self.annel_sin_ct = annel_sin_ct
+        self.annel_sin_decay = annel_sin_decay
+        self.rtol = rtol
+        self.atol = atol
+        #control parameters
+        self.repeat_flag = repeat_flag
+        self.psi_ancho0 = psi_ancho0
+        self.psiv0 = psiv0
+        self.tauij0 = tauij0
 
 
 
@@ -56,15 +56,15 @@ def main():
 
     T = 20
 
-    Nloop=4 #number of ini state for each dij
+    Nloop=200 #number of ini state for each dij
 
-    Nloopdij=2 #number of dij to be generated
+    Nloopdij=100 #number of dij to be generated
 
-    brute_force_n = 1
+    brute_force_n = 100
 
     learning_rate_tau=1000
 
-    annealing_flag=4 #0: no annealing; 1: linear; 2: tanh; 3: sin; 4: sin without T dependence
+    annealing_flag=4 #1: linear; 2: tanh; 3: sin
 
     repeat_flag=0
 
@@ -87,10 +87,10 @@ def main():
 
 
     # Seeded random number generator
-    seed = None
-    rng = np.random.default_rng(seed)
+    initial_seed = 68776633896254
+    rng = np.random.default_rng(initial_seed)
 
-    print(f"Random seed = {seed}\n")
+    print(f"Random seed = {initial_seed}\n")
 
     kernal_umber=-1
 
@@ -115,9 +115,10 @@ def main():
     dij_series_storage = np.full((Nloopdij, N, N), -1.0)
     wij_series_storage = np.full((Nloopdij, N, N), -1.0)
     psi_ancho_series_storage = np.full((Nloopdij, n_ancho), -1.0 + 0j, dtype=complex)
+    seed_offset_storage = np.full(Nloopdij, -1, dtype=np.int64)
 
 
-    rtol=1e-4
+    rtol=1e-3
     atol=1e-6
     print(f"rtol={rtol}, atol={atol}\n")
 
@@ -131,9 +132,6 @@ def main():
         print("\nrepeat on")
         loaded_data = np.load(f'dat_dij0_{N}_{n_ancho}_{Nloopdij}.npz')
 
-
-
-
     for k in range(Nloopdij):
 
         print(f"dij loop number: {k} of {Nloopdij-1}", flush=True)
@@ -146,7 +144,7 @@ def main():
             psi_ancho0=psi_ancho
 
             #generate distance matrix by different methods
-            digit=6
+            digit=16
             if dij_type==0:
                 dij=np.round(gen_dij_with_anchor_ram(N,psi_ancho,d_scale,rng),digit)
             elif dij_type==1:
@@ -227,10 +225,11 @@ def main():
             return eng_dy_noanneal_val, eng_dy_val, eng_gd_val, eng_Rd_const_d_val, eng_Rd_anneal_d_val, eng_Rd_anneal_chaos_d_val, eng_Rd_global_d_val, eng_Rd_global_chaos_d_val
 
         # Seed for RNG (modified by k)
-        seed = rng.integers(low=1, high=1_000_000) * (k+1)
+        seed_offset = int(rng.integers(low=1, high=1_000_000)) * (k+1)
+        seed_offset_storage[k] = seed_offset
 
         # Use Parallel to run the loop in parallel
-        results = Parallel(n_jobs=kernal_umber, backend='loky')(delayed(compute_eng)(i, seed) for i in range(Nloop))
+        results = Parallel(n_jobs=kernal_umber, backend='loky')(delayed(compute_eng)(i, seed_offset) for i in range(Nloop))
 
         for i, (eng_dy_noanneal_val, eng_dy_val, eng_gd_val, eng_Rd_const_d_val, eng_Rd_anneal_d_val,eng_Rd_anneal_chaos_d_val,eng_Rd_global_d_val,eng_Rd_global_chaos_d_val) in enumerate(results):
             eng_dy_noanneal[i] = eng_dy_noanneal_val
@@ -268,14 +267,19 @@ def main():
     rtol_exp = int(np.floor(np.log10(rtol)))
     atol_exp = int(np.floor(np.log10(atol)))
 
+    file_suffix_chars = [secrets.choice('abcdefghijklmnopqrstuvwxyz'), secrets.choice('0123456789'), secrets.choice('abcdefghijklmnopqrstuvwxyz0123456789')]
+    secrets.SystemRandom().shuffle(file_suffix_chars)
+    file_suffix = ''.join(file_suffix_chars)
+
     # Generate the file name
-    file_name = f"dat_N={N}_n_a={n_ancho}_sd={d_scale}_dijtype={dij_type}_"
+    file_name = f"dat_T={T}_N={N}_n_a={n_ancho}_sd={d_scale}_dijtype={dij_type}_"
     if dij_type==3:
         file_name += f"dijfrac={dij_imcompat_fraction}_"
     if full_confidence_flag==1:
         file_name += f"wij=1_"
     
-    file_name += f"anl={annealing_flag}_eta_tau={learning_rate_tau}_rp={Nloop}_Ndij={Nloopdij}_rtol={rtol_exp}_atol={atol_exp}_bfN={brute_force_n}_RK4"
+    file_name += f"anl={annealing_flag}_eta_tau={learning_rate_tau}_rp={Nloop}_Ndij={Nloopdij}_rtol={rtol_exp}_atol={atol_exp}_bfN={brute_force_n}_RK4_{file_suffix}"
+    dij_file_name = f'dat_dij0_{N}_dijtype={dij_type}_wijtype={full_confidence_flag}_{n_ancho}_{Nloopdij}_{file_suffix}.npz'
 
   
     # Bundle all the variables into a dictionary
@@ -302,6 +306,11 @@ def main():
         'Nloopdij': Nloopdij,
         'learning_rate_tau': learning_rate_tau,
         'file_name': file_name,
+        'dij_file_name': dij_file_name,
+        'file_suffix': file_suffix,
+        'seed': initial_seed,
+        'seed_offset_storage': seed_offset_storage,
+        'worker_seed_rule': 'seed_offset_storage[k] + i',
         'dij_series_storage': dij_series_storage,
         'wij_series_storage': wij_series_storage,
         'psi_ancho_series_storage': psi_ancho_series_storage,
@@ -315,7 +324,7 @@ def main():
 
     #store dij and wij into a file
     if repeat_flag==0:
-        np.savez(f'dat_dij0_{N}_dijtype={dij_type}_{n_ancho}_{Nloopdij}.npz', dij_series_storage=dij_series_storage, wij_series_storage=wij_series_storage,psi_ancho_series_storage=psi_ancho_series_storage)
+        np.savez(dij_file_name, dij_series_storage=dij_series_storage, wij_series_storage=wij_series_storage, psi_ancho_series_storage=psi_ancho_series_storage, seed=initial_seed, seed_offset_storage=seed_offset_storage, file_suffix=file_suffix)
     
 
     # End timing

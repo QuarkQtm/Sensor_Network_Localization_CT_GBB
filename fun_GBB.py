@@ -3,7 +3,7 @@
 
 import numpy as np
 from scipy.integrate import solve_ivp
-from fun_common import gen_eng
+from fun_common import gen_eng, RICHARD_DEFAULT_ANNEAL_TIME, RICHARD_DEFAULT_ANGULAR_FREQ
 
 
 #%% anchor_dynamics.py
@@ -258,10 +258,10 @@ def relocate_anchor_submatrix(dij,n_anchor):
 
 #anneal parameters
 # end_time = 2
-# anneal_time = 1.5
+# anneal_time = RICHARD_DEFAULT_ANNEAL_TIME  # now 15.0; old: 10.0
 
 #note that anchors are at the end of dij and wij
-def fun_Rd_const_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=1.5):
+def fun_Rd_const_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=RICHARD_DEFAULT_ANNEAL_TIME):
     N=dij0.shape[0]
     num_free_pts = dij0.shape[0] - psi_ancho.shape[0]
     num_anchors = psi_ancho.shape[0]
@@ -288,7 +288,7 @@ def fun_Rd_const_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=
     return final_energy
 
 
-def fun_Rd_anneal_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=1.5):
+def fun_Rd_anneal_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=RICHARD_DEFAULT_ANNEAL_TIME):
     N=dij0.shape[0]
     num_free_pts = dij0.shape[0] - psi_ancho.shape[0]
     num_anchors = psi_ancho.shape[0]
@@ -322,7 +322,7 @@ def fun_Rd_anneal_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time
             return final_profile
         else:
             return init_profile + (final_profile - init_profile) * t / profile_anneal_time
-    angular_freq = 2 * np.pi
+    angular_freq = RICHARD_DEFAULT_ANGULAR_FREQ  # now pi/9; old: 0.875 * 2 * np.pi / 10.0
     anneal_d_mat_function = get_oscillating_annealed_d_mat_function(initial_ratio_mat, angular_freq, profile_func, d_mat, end_time)
     # End of d_mat initialisation
     _, anneal_psi_history = simulate_with_anchor_with_history(const_d_mat_function, w_mat, psi_0, anchor_polar_pts, end_time, annealed_d_mat_function = anneal_d_mat_function)
@@ -332,7 +332,7 @@ def fun_Rd_anneal_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time
     return final_energy
 
 
-def fun_Rd_anneal_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=1.5):
+def fun_Rd_anneal_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=RICHARD_DEFAULT_ANNEAL_TIME):
     N=dij0.shape[0]
     num_free_pts = dij0.shape[0] - psi_ancho.shape[0]
     num_anchors = psi_ancho.shape[0]
@@ -366,7 +366,7 @@ def fun_Rd_anneal_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, annea
             return final_profile
         else:
             return init_profile + (final_profile - init_profile) * t / profile_anneal_time
-    angular_freq = 2 * np.pi
+    angular_freq = RICHARD_DEFAULT_ANGULAR_FREQ  # now pi/9; old: 0.875 * 2 * np.pi / 10.0
     anneal_d_mat_function = get_oscillating_annealed_d_mat_function(initial_ratio_mat, angular_freq, profile_func, d_mat, end_time)
     # End of d_mat initialisation
     
@@ -380,7 +380,7 @@ def fun_Rd_anneal_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, annea
     return final_energy
 
 
-def fun_Rd_global_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=1.5):
+def fun_Rd_global_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=RICHARD_DEFAULT_ANNEAL_TIME):
     N=dij0.shape[0]
     num_free_pts = dij0.shape[0] - psi_ancho.shape[0]
     num_anchors = psi_ancho.shape[0]
@@ -414,7 +414,7 @@ def fun_Rd_global_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time
             return final_profile
         else:
             return init_profile + (final_profile - init_profile) * t / profile_anneal_time
-    angular_freq = 2 * np.pi
+    angular_freq = RICHARD_DEFAULT_ANGULAR_FREQ  # now pi/9; old: 0.875 * 2 * np.pi / 10.0
     anneal_d_mat_function = get_oscillating_annealed_d_mat_function(initial_ratio_mat, angular_freq, profile_func, d_mat, end_time)
     # End of d_mat initialisation
 
@@ -426,7 +426,7 @@ def fun_Rd_global_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time
 
     return final_energy
 
-def fun_Rd_global_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=1.5):
+def fun_Rd_global_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, anneal_time=RICHARD_DEFAULT_ANNEAL_TIME):
     N=dij0.shape[0]
     num_free_pts = dij0.shape[0] - psi_ancho.shape[0]
     num_anchors = psi_ancho.shape[0]
@@ -460,7 +460,7 @@ def fun_Rd_global_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, annea
             return final_profile
         else:
             return init_profile + (final_profile - init_profile) * t / profile_anneal_time
-    angular_freq = 2 * np.pi
+    angular_freq = RICHARD_DEFAULT_ANGULAR_FREQ  # now pi/9; old: 0.875 * 2 * np.pi / 10.0
     anneal_d_mat_function = get_oscillating_annealed_d_mat_function(initial_ratio_mat, angular_freq, profile_func, d_mat, end_time)
     # End of d_mat initialisation
     
@@ -480,7 +480,7 @@ def fun_Rd_global_chaos_d_mat(psi_ancho, dij0, wij0, rng=None, end_time=2, annea
 
 
 #old version of individual annealing
-def fun_Rd(psi_ancho, dij0, wij0, end_time=2, anneal_time=1.5):
+def fun_Rd(psi_ancho, dij0, wij0, end_time=2, anneal_time=RICHARD_DEFAULT_ANNEAL_TIME):
     N=dij0.shape[0]
     n_ancho=psi_ancho.shape[0]
 
@@ -491,7 +491,7 @@ def fun_Rd(psi_ancho, dij0, wij0, end_time=2, anneal_time=1.5):
     w_mat = relocate_anchor_submatrix(wij0, n_ancho)
 
     # The following code generates an oscillating annealing schedule I previously showed, with an decaying amplitude of oscillation and eventually settles to the correct d_ij value
-    # The annealing time is 1.5. Initial amplitude can be as small as 0.1 * d_ij or as large as 2.0 * d_ij
+    # The annealing time defaults to 15.0 (old: 10.0). Initial amplitude can be as small as 0.1 * d_ij or as large as 2.0 * d_ij
     # d_ij is still always symmetric at any point in time.
     rng = np.random.default_rng()
 
@@ -503,12 +503,12 @@ def fun_Rd(psi_ancho, dij0, wij0, end_time=2, anneal_time=1.5):
     def profile_func(t):
         final_profile = 0
         init_profile = 1
-        profile_anneal_time = 1.5
+        profile_anneal_time = anneal_time  # now defaults to 15.0; old: 10.0
         if t > profile_anneal_time:
             return final_profile
         else:
             return init_profile + (final_profile - init_profile) * t / profile_anneal_time
-    angular_freq = 2 * np.pi
+    angular_freq = RICHARD_DEFAULT_ANGULAR_FREQ  # now pi/9; old: 0.875 * 2 * np.pi / 10.0
     anneal_d_mat_function = get_oscillating_annealed_d_mat_function(initial_ratio_mat, angular_freq, profile_func, dij_mat, end_time)
 
     # 2. Generate an initial condition. This is done outside of the main solver function so that I can control, save, and reproduce whatever initial condition I gave to the solver function
